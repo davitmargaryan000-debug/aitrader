@@ -8,7 +8,7 @@ LOCK = threading.RLock()
 MAGIC = 20260101            # у стратегий magic = MAGIC + 1..4 (тестовый ордер использует просто MAGIC)
 TF = {"M1": mt5.TIMEFRAME_M1, "M5": mt5.TIMEFRAME_M5}
 DB = os.path.join(os.environ.get("ENGINE_DATA", os.path.dirname(os.path.abspath(__file__))), "journal.sqlite")
-BOT = {"running": False, "log": [], "ids": [], "cfg": {}, "bar": None}
+BOT = {"running": False, "log": [], "ids": [], "cfg": {}, "bar": None, "filt": set(), "paused": {}}
 STOP = threading.Event()
 NOTIFY = None; HOOK_CLOSED = None   # подключает brain.init()
 
@@ -24,6 +24,15 @@ def filling(si):
 def info_d(si):
     return dict(point=si.point, tick_size=si.trade_tick_size, tick_value=si.trade_tick_value,
                 volume_min=si.volume_min, volume_step=si.volume_step, volume_max=si.volume_max)
+
+def find_symbol(sym):
+    """Добавляет символ в Market Watch и отдаёт (инфо, ошибка). Если имя неверное, подсказывает похожие у брокера."""
+    mt5.symbol_select(sym, True)
+    si = mt5.symbol_info(sym)
+    if si: return si, None
+    key = sym.upper().replace("USD", "")[:3] or sym.upper()
+    like = [x.name for x in (mt5.symbols_get() or []) if key in x.name.upper()][:8]
+    return None, err(f"Символ {sym} не найден у брокера", "Похожие названия у вашего брокера: " + (", ".join(like) or "нет") + ". Впишите точное имя в Настройки → Торговля.")
 
 def db():
     con = sqlite3.connect(DB)
@@ -82,17 +91,34 @@ def run_backtests(c):
     sym, tf, days = c.get("symbol", "XAUUSD"), TF.get(c.get("timeframe", "M5"), mt5.TIMEFRAME_M5), int(c.get("days") or 30)
     with LOCK:
         if not connected(): return err("MT5 не подключён", "Нажмите «Старт» на дашборде.")
-        si = mt5.symbol_info(sym)
-        if si is None: return err(f"Символ {sym} не найден", "Проверьте имя в настройках.")
-        mt5.symbol_select(sym, True)
+        si, e = find_symbol(sym)
+        if e: return e
         now = datetime.now(timezone.utc); r = mt5.copy_rates_range(sym, tf, now - timedelta(days=days), now); inf = info_d(si)
     if r is None or len(r) < 200:
         return err("MT5 не отдал достаточно истории", "Откройте график символа в MT5 и прокрутите назад, либо уменьшите число дней.")
     I = indicators(r); rows = []
     for sid in STRATEGIES:
-        rows.append({"id": sid, "name": NAMES[sid], **backtest(r, I, inf, (lambda I_, i_, sid=sid: signal(sid, I_, i_)), float(c.get("risk") or 1), float(c.get("commission") or 0))})
+        kw = (float(c.get("risk") or 1), float(c.get("commission") or 0))
+        rows.append({"id": sid, "name": NAMES[sid], **backtest(r, I, inf, (lambda I_, i_, sid=sid: signal(sid, I_, i_)), *kw),
+                     "filt": backtest(r, I, inf, (lambda I_, i_, sid=sid: signal(sid, I_, i_, True)), *kw)})
     return {"ok": True, "rows": rows, "bars": len(r), "days": days, "hold_pct": (float(r["close"][-1]) / float(r["close"][WARM]) - 1) * 100}
 WARM = 40
+
+def weak(sid):
+    """Авто-пауза: если за последние ≥15 сделок (после последней паузы) отдача меньше 0.85, стратегия отдыхает 6 часов."""
+    now = time.time(); p = BOT["paused"].get(sid, {"until": 0, "since": 0})
+    if now < p["until"]: return True
+    con = db(); rows = con.execute("select profit from trades where strategy=? and status='closed' and close_time>? and profit is not null order by close_time desc limit 40", (sid, p["since"])).fetchall(); con.close()
+    pr = [r[0] for r in rows]
+    if len(pr) < 15: return False
+    gain, loss = sum(x for x in pr if x > 0), -sum(x for x in pr if x < 0)
+    if loss > 0 and gain / loss < 0.85:
+        BOT["paused"][sid] = {"until": now + 6 * 3600, "since": now + 6 * 3600}
+        m = f"{NAMES[sid]}: авто-пауза на 6 часов — за последние {len(pr)} сделок отдача {gain / loss:.2f} (меньше 0.85)"
+        blog(m)
+        if NOTIFY: NOTIFY("⏸ " + m)
+        return True
+    return False
 
 def tick():
     c = BOT["cfg"]; sym = c.get("symbol", "XAUUSD"); tf = TF.get(c.get("timeframe", "M5"), mt5.TIMEFRAME_M5)
@@ -102,7 +128,7 @@ def tick():
             if NOTIFY: NOTIFY("🛑 MT5 недоступен или вход не удался — торговля остановлена. Проверьте счёт: демо мог истечь. Введите новый счёт в лаунчере.")
             return
         reconcile()
-        r = mt5.copy_rates_from_pos(sym, tf, 0, 500)
+        r = mt5.copy_rates_from_pos(sym, tf, 0, 1000)
         if r is None or len(r) < 100: return
         r = r[:-1]; bar = int(r[-1]["time"])             # последняя ЗАКРЫТАЯ свеча
         if bar == BOT["bar"]: return
@@ -120,10 +146,12 @@ def tick():
         for sid in BOT["ids"]:
             magic = MAGIC + ids.index(sid) + 1
             if any(p.magic == magic for p in poss): continue
-            s = signal(sid, I, i)
+            if c.get("autoPause", True) and weak(sid): continue
+            s = signal(sid, I, i, sid in BOT["filt"])
             if not s: continue
             n_sig += 1
             side, slm, tpm, why = s; atr = I["atr"][i]; mins = si.trade_stops_level * si.point * 1.1
+            if any(p.symbol == sym and (p.type == 0) != (side == 1) for p in poss): blog(f"{NAMES[sid]}: сигнал пропущен — уже открыта сделка в обратную сторону"); continue
             d_sl, d_tp = max(slm * atr, mins), max(tpm * atr, mins)
             n_sim, wr_sim = similar(sid, "BUY" if side == 1 else "SELL", features(I, i))
             if n_sim >= 5 and wr_sim <= 25: blog(f"{NAMES[sid]}: пропуск — в библиотеке {n_sim} похожих случаев, прибыльных лишь {wr_sim:.0f}%"); continue
@@ -161,12 +189,19 @@ def start(c):
     with LOCK:
         if not connected(): return err("MT5 не подключён", "Сначала нажмите «Старт».")
         sym = c.get("symbol", "XAUUSD")
-        if mt5.symbol_info(sym) is None: return err(f"Символ {sym} не найден", "Проверьте имя в настройках.")
-        mt5.symbol_select(sym, True)
+        _, e = find_symbol(sym)
+        if e: return e
     ids = [s for s in str(c.get("strategies", "")).split(",") if s in STRATEGIES]
-    if c.get("onlyProfitable"):
+    mode = c.get("trendFilter", "auto"); res = None; BOT["filt"] = set()
+    if mode == "on": BOT["filt"] = set(ids)
+    if mode == "auto" or c.get("onlyProfitable"):
         res = run_backtests(c)
         if not res["ok"]: return res
+    if mode == "auto":
+        BOT["filt"] = {x["id"] for x in res["rows"] if x["id"] in ids and x["filt"]["trades"] >= 5 and x["filt"]["net"] > x["net"]}
+        blog("Фильтр тренда по бэктесту включён для: " + (", ".join(NAMES[g] for g in BOT["filt"]) or "никого (на истории он не помог)"))
+    elif mode == "on": blog("Фильтр тренда включён для всех стратегий")
+    if c.get("onlyProfitable"):
         good = {x["id"] for x in res["rows"] if x["net"] > 0}
         blog("Режим «только прибыльные», прошли бэктест: " + (", ".join(NAMES[g] for g in good) or "никто")); ids = [s for s in ids if s in good]
     if not ids: return err("Нет стратегий для торговли", "Включите стратегии на странице «Стратегии» (в режиме «только прибыльные» подходят лишь прибыльные на истории).")

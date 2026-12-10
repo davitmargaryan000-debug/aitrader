@@ -25,7 +25,7 @@ def indicators(r):
     d = np.diff(c, prepend=c[0])
     up, dn = wilder(np.maximum(d, 0), 14), wilder(np.maximum(-d, 0), 14)
     rsi = 100 - 100 / (1 + up / np.where(dn == 0, 1e-12, dn))
-    return dict(o=o, h=h, l=l, c=c, v=v, atr=wilder(tr, 14), e9=ema(c, 9), e21=ema(c, 21), rsi=rsi,
+    return dict(o=o, h=h, l=l, c=c, v=v, atr=wilder(tr, 14), e9=ema(c, 9), e21=ema(c, 21), e200=ema(c, 200), rsi=rsi,
                 sma=roll(c, 20, np.mean), sd=roll(c, 20, np.std), hh=roll(h, 20, np.max, 1),
                 ll=roll(l, 20, np.min, 1), va=roll(v, 20, np.mean, 1))
 
@@ -102,7 +102,19 @@ def backtest(r, I, inf, fn, risk, comm, start=1000.0):
             "ret_pct": (bal / start - 1) * 100, "dd_pct": dd, "per_day": trades / span,
             "spread": spread_tot, "skipped": skipped}
 
+def trend_ok(sid, side, I, i):
+    """Фильтр тренда по медленной EMA200 (это ~3 часа на M1, ~16 часов на M5).
+    Стратегии по тренду (пробой, импульс, EMA+RSI): входим только по направлению тренда.
+    Возврат к среднему: входим только когда тренда нет (EMA200 почти плоская). Пороги стартовые, бэктест покажет, помогают ли они."""
+    if i < 200: return False
+    e, atr = I["e200"], I["atr"][i]
+    slope = e[i] - e[i - 30]
+    if sid == "meanrev": return abs(slope) < 1.5 * atr
+    up, down = I["c"][i] > e[i] and slope > 0, I["c"][i] < e[i] and slope < 0
+    return (side == 1 and up) or (side == -1 and down)
+
 PARAMS = {}   # принятые «Мозгом» множители стопа/тейка: {"breakout": {"slm": 1.2, "tpm": 2.5}}
-def signal(sid, I, i):
+def signal(sid, I, i, filt=False):
     s = STRATEGIES[sid](I, i); p = PARAMS.get(sid)
+    if s and filt and not trend_ok(sid, s[0], I, i): return None
     return (s[0], p.get("slm", s[1]), p.get("tpm", s[2]), s[3]) if s and p else s

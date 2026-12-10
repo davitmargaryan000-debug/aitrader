@@ -8,7 +8,7 @@ const SECRET_KEYS = ['mt5Password', 'llmKey', 'tgToken'];
 const DEFAULTS = { mt5Path: '', mt5Login: '', mt5Server: '', symbol: 'XAUUSD', risk: 1, timeframe: 'M1', autoTrade: false,
   llmUrl: 'http://localhost:3001/v1', tgChat: '',
   hideMt5: true, llmModel: '', reportTime: '21:50', nightHour: 3,
-  strategies: 'breakout,meanrev,momentum,emarsi', days: 30, onlyProfitable: false, commission: 0, dailyLoss: 0, minMargin: 0, maxPos: 0 };
+  strategies: 'breakout,meanrev,momentum,emarsi', days: 30, onlyProfitable: false, commission: 0, dailyLoss: 0, minMargin: 0, maxPos: 0, trendFilter: 'auto', autoPause: true, theme: 'gold' };
 let win, tray, engine, blocker = null, logs = [], quitting = false;
 const file = () => path.join(app.getPath('userData'), 'settings.json');
 

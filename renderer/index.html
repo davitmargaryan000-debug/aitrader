@@ -2,17 +2,20 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
 <title>AI Trader Launcher</title>
 <style>
-:root{--bg:#0a0f1e;--surf:#111830;--surf2:#18213f;--line:#232f50;--text:#eaeefb;--mute:#8693b5;--gold:#f2bb5c;--gold2:#ffd98f;--up:#38d9a9;--down:#ff6b7a}
+:root{--bg:#0a0f1e;--surf:#111830;--surf2:#18213f;--line:#232f50;--text:#eaeefb;--mute:#8693b5;--gold:#f2bb5c;--gold2:#ffd98f;--up:#38d9a9;--down:#ff6b7a;--hover:#18213f;--nav1:#26325f;--nav2:#1a2347;--navtext:#fff;--ghost:#1f2a50;--input:#0c1226;--msgbg:#0d1328;--prebg:#080c19;--pretext:#b9c4e0;--toast:#10172e;--dot:#4f5c7d;--fx1:#1b2858;--fx2:#2b2040;--aside:rgba(10,15,30,.55);--rowhover:rgba(255,255,255,.03);--ontext:#2a1a02;--gold3:#d98f2b}
+html[data-theme="neon"]{--bg:#070912;--surf:#0d1222;--surf2:#141b33;--line:#25305a;--text:#e8f0ff;--mute:#7f8fbf;--gold:#22d3ee;--gold2:#7ae8ff;--gold3:#0ea5c4;--up:#3df5b0;--down:#ff5c8a;--hover:#151d3a;--nav1:#123e5a;--nav2:#0e2a47;--navtext:#fff;--ghost:#172046;--input:#0a0f1f;--msgbg:#0b1123;--prebg:#060912;--pretext:#a9c4f0;--toast:#0d1428;--dot:#4a5a88;--fx1:#3a0f6b;--fx2:#05465f;--aside:rgba(7,9,18,.6);--rowhover:rgba(255,255,255,.04);--ontext:#02212a}
+html[data-theme="emerald"]{--bg:#07110e;--surf:#0d1b17;--surf2:#12261f;--line:#1d3a30;--text:#e6f6ef;--mute:#7fa396;--gold:#34d399;--gold2:#7ae6bb;--gold3:#10a574;--up:#4ade80;--down:#fb7185;--hover:#12261f;--nav1:#1b4a3a;--nav2:#123428;--navtext:#fff;--ghost:#173229;--input:#0a1612;--msgbg:#0b1814;--prebg:#060e0b;--pretext:#b5d8c8;--toast:#0e1d18;--dot:#4c6b5e;--fx1:#0f4a3a;--fx2:#1a3a1f;--aside:rgba(7,17,14,.6);--rowhover:rgba(255,255,255,.04);--ontext:#04251a}
+html[data-theme="light"]{--bg:#f1f4fb;--surf:#ffffff;--surf2:#f8faff;--line:#d9e0f0;--text:#1a2138;--mute:#66718f;--gold:#e0a03a;--gold2:#f6c46e;--gold3:#c27a14;--up:#0f9f78;--down:#d93a4f;--hover:#e8edf9;--nav1:#e3e9fb;--nav2:#d6dffa;--navtext:#1a2138;--ghost:#e6ebf8;--input:#ffffff;--msgbg:#eef2fb;--prebg:#f4f6fc;--pretext:#34405e;--toast:#ffffff;--dot:#9aa5c4;--fx1:#dfe7ff;--fx2:#fbe9d2;--aside:rgba(255,255,255,.7);--rowhover:rgba(0,0,0,.03);--ontext:#3a2403}
 html,body{overflow:hidden;scrollbar-width:none}*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 body{margin:0;display:flex;height:100vh;color:var(--text);font:14px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;
- background:radial-gradient(900px 520px at 88% -12%,#1b2858 0,transparent 62%),radial-gradient(700px 420px at -8% 112%,#2b2040 0,transparent 55%),var(--bg)}
-aside{width:236px;padding:22px 14px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;background:rgba(10,15,30,.55)}
+ background:radial-gradient(900px 520px at 88% -12%,var(--fx1) 0,transparent 62%),radial-gradient(700px 420px at -8% 112%,var(--fx2) 0,transparent 55%),var(--bg)}
+aside{width:236px;padding:22px 14px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;background:var(--aside)}
 .brand{display:flex;align-items:center;gap:11px;padding:0 10px 22px;font-size:17px;font-weight:700}
-.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--gold2),#d98f2b);display:grid;place-items:center;color:#2a1a02}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--gold2),var(--gold3));display:grid;place-items:center;color:var(--ontext)}
 nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--mute)}
 nav button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav button:hover{background:#18213f;color:var(--text)}
-nav button.on{background:linear-gradient(90deg,#26325f,#1a2347);color:#fff;box-shadow:inset 3px 0 var(--gold)}
+nav button:hover{background:var(--hover);color:var(--text)}
+nav button.on{background:linear-gradient(90deg,var(--nav1),var(--nav2));color:var(--navtext);box-shadow:inset 3px 0 var(--gold)}
 nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .foot{margin-top:auto;padding:12px;border-radius:14px;background:var(--surf);border:1px solid var(--line);color:var(--mute);font-size:13px}
 .foot b{display:block;color:var(--text);font-weight:600}
@@ -22,7 +25,7 @@ h1{font-size:26px;margin:0;letter-spacing:-.01em}h2{font-size:16px;margin:0 0 4p
 .sub{color:var(--mute);margin-top:2px}
 .pills{display:flex;gap:8px;flex-wrap:wrap}
 .pill{padding:6px 13px;border-radius:99px;background:var(--surf);border:1px solid var(--line);color:var(--mute);font-size:13px}
-.pill i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4f5c7d;margin-right:8px}
+.pill i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dot);margin-right:8px}
 .pill.ok{color:var(--text)}.pill.ok i{background:var(--up);box-shadow:0 0 0 3px rgba(56,217,169,.18)}.pill.bad i{background:var(--down);box-shadow:0 0 0 3px rgba(255,107,125,.18)}
 .card{background:linear-gradient(180deg,var(--surf2),var(--surf));border:1px solid var(--line);border-radius:18px;padding:18px 20px}
 .lab{color:var(--mute)}
@@ -33,8 +36,8 @@ h1{font-size:26px;margin:0;letter-spacing:-.01em}h2{font-size:16px;margin:0 0 4p
 .delta{min-height:22px;font-variant-numeric:tabular-nums}
 canvas{width:100%;height:150px;display:block;margin-top:8px}
 .ctl{display:flex;flex-direction:column;gap:10px;justify-content:center}
-.btn{border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;color:#2a1a02;background:linear-gradient(180deg,var(--gold2),var(--gold))}
-.btn.ghost{background:#1f2a50;color:var(--text);border:1px solid var(--line)}.btn.stop{background:linear-gradient(180deg,#ff8793,var(--down));color:#2b0509}
+.btn{border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;color:var(--ontext);background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.btn.ghost{background:var(--ghost);color:var(--text);border:1px solid var(--line)}.btn.stop{background:linear-gradient(180deg,#ff8793,var(--down));color:#2b0509}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .go{height:68px;font-size:20px;border-radius:18px;width:100%}
 .go.live{animation:ring 2.2s infinite}
@@ -45,20 +48,20 @@ canvas{width:100%;height:150px;display:block;margin-top:8px}
 .two{display:grid;grid-template-columns:1fr 1.5fr;gap:16px;margin-top:16px}
 table{width:100%;border-collapse:collapse;margin-top:8px}
 th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
-th{color:var(--mute);font-weight:500;font-size:13px}tbody tr:hover{background:rgba(255,255,255,.03)}
+th{color:var(--mute);font-weight:500;font-size:13px}tbody tr:hover{background:var(--rowhover)}
 .up{color:var(--up)}.down{color:var(--down)}.mute{color:var(--mute)}
 label{display:block;margin:12px 0 5px;color:var(--mute)}
-input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c1226;color:var(--text);font:inherit}
+input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--text);font:inherit}
 input[type=checkbox]{width:auto}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .sec{margin-bottom:16px;max-width:860px}.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .savebar{position:sticky;bottom:0;padding:14px 0;background:linear-gradient(0deg,var(--bg) 60%,transparent)}
-.msg{margin-top:12px;padding:12px 14px;border-radius:12px;background:#0d1328;border:1px solid var(--line);white-space:pre-wrap}
+.msg{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--msgbg);border:1px solid var(--line);white-space:pre-wrap}
 .msg.ok{border-color:var(--up)}.msg.bad{border-color:var(--down)}.hide{display:none}
-pre{background:#080c19;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0 0;overflow:auto;color:#b9c4e0;font:12.5px/1.55 Consolas,monospace;white-space:pre-wrap}
+pre{background:var(--prebg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0 0;overflow:auto;color:var(--pretext);font:12.5px/1.55 Consolas,monospace;white-space:pre-wrap}
 .lesson{padding:12px 0;border-bottom:1px solid var(--line)}.lesson:last-child{border:0}.lesson p{margin:4px 0 0}
 #toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:9;max-width:420px}
-.toast{padding:13px 16px;border-radius:14px;background:#10172e;border:1px solid var(--line);white-space:pre-wrap;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.toast{padding:13px 16px;border-radius:14px;background:var(--toast);border:1px solid var(--line);white-space:pre-wrap;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .toast.ok{border-color:var(--up)}.toast.bad{border-color:var(--down)}
 @media (max-width:1000px){.hero,.two{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.go.live{animation:none}}
@@ -87,10 +90,12 @@ pre{background:#080c19;border:1px solid var(--line);border-radius:12px;padding:1
 
 <section id="str" class="hide"><div class="top"><div><h1>Стратегии</h1><div class="sub">Бэктест на истории из MT5 со спредом. Результаты показываются честно.</div></div></div>
 <div class="card sec" style="max-width:none"><div class="acts" style="margin:0;align-items:end"><div><label style="margin-top:0">История, дней</label><input id="days" type="number" min="3" style="width:120px"></div><button class="btn" id="bt">Запустить бэктест</button><button class="btn ghost" id="sv">Сохранить выбор</button></div>
-<table id="btt"><thead><tr><th>Вкл</th><th>Стратегия</th><th>Сделок</th><th>% приб.</th><th>Итог</th><th>Просадка</th><th>Сделок/день</th><th>Спред</th></tr></thead><tbody></tbody></table>
+<table id="btt"><thead><tr><th>Вкл</th><th>Стратегия</th><th>Сделок</th><th>% приб.</th><th>Итог</th><th>Просадка</th><th>Сделок/день</th><th>Спред</th><th>С фильтром тренда</th></tr></thead><tbody></tbody></table>
 <p id="hold" class="note" style="margin-top:10px"></p><div class="msg hide" id="bmsg"></div></div>
 <div class="card sec" style="max-width:none"><h2>Режим и защита</h2><p class="note">Необязательно. 0 = выключено.</p>
 <label><input type="checkbox" id="onlyP"> Только прибыльные на истории (по умолчанию выключено — режим обучения)</label>
+<label><input type="checkbox" id="autoP"> Авто-пауза: стратегия, которая теряет деньги (отдача меньше 0.85 за ≥15 сделок), отдыхает 6 часов</label>
+<label>Фильтр тренда (торговать по направлению тренда)</label><select id="tf2"><option value="auto">Авто: включить там, где он помог на истории</option><option value="on">Всегда включён</option><option value="off">Выключен</option></select>
 <div class="fgrid" style="grid-template-columns:repeat(4,1fr)"><div><label>Дневной лимит убытка, %</label><input id="dl" type="number" min="0" step="0.1"></div><div><label>Мин. уровень маржи, %</label><input id="mm" type="number" min="0"></div><div><label>Макс. позиций</label><input id="mp" type="number" min="0"></div><div><label>Комиссия за лот</label><input id="comm" type="number" min="0" step="0.1"></div></div></div></section>
 
 <section id="brain" class="hide"><div class="top"><div><h1>Мозг и журнал</h1><div class="sub">Уроки по сделкам и ночные эксперименты. Мозг работает отдельно и торговлю не тормозит.</div></div><button class="btn" id="opt">Запустить оптимизацию сейчас</button></div>
@@ -108,6 +113,7 @@ pre{background:#080c19;border:1px solid var(--line);border-radius:12px;padding:1
 <div class="acts"><button class="btn ghost" id="models">Загрузить модели</button><button class="btn ghost" id="llmcheck">Проверить</button></div><div class="msg hide" id="lmsg"></div></div>
 <div class="card sec"><h2>Telegram</h2><div class="fgrid"><div><label>Токен бота</label><input id="tgToken" type="password"></div><div><label>Chat ID (заполнится сам после /start)</label><input id="tgChat"></div><div><label>Время ежедневного отчёта</label><input id="reportTime" type="time"></div></div>
 <div class="acts"><button class="btn ghost" id="tgtest">Проверить Telegram</button><button class="btn ghost" id="rep">Отправить отчёт сейчас</button></div><div class="msg hide" id="tmsg"></div></div>
+<div class="card sec"><h2>Оформление</h2><label>Тема лаунчера</label><select id="theme"><option value="gold">Тёмная с золотом</option><option value="neon">Неон (циан и фиолетовый)</option><option value="emerald">Изумруд</option><option value="light">Светлая</option></select></div>
 <div class="card sec"><h2>Система</h2><label><input type="checkbox" id="auto"> Запускать вместе с Windows (сразу в трей)</label><label><input type="checkbox" id="hideMt5"> Прятать окно MT5: терминал запускается свёрнутым и работает в фоне, вы его не видите</label><label><input type="checkbox" id="autoTrade"> Сразу подключаться и начинать торговлю при запуске лаунчера</label><div class="acts"><button class="btn ghost" id="showmt5">Показать окно MT5</button></div><p class="note">Звуки MT5 лаунчер глушит сам (в микшере Windows). Если звук всё же есть, один раз отключите его в самом MT5: Сервис → Настройки → События → снять галочку «Включить».</p></div>
 <div class="savebar"><button class="btn" id="save">Сохранить настройки</button></div></section>
 
@@ -142,8 +148,8 @@ $('#showmt5').onclick=async()=>{const r=await A.engine2('/mt5/show');toast(r.ok?
 $('#rep').onclick=async()=>{say($('#tmsg'),'Готовлю отчёт…',true);const r=await A.engine2('/report/send');say($('#tmsg'),r.ok?'Отчёт отправлен.':fail(r),r.ok)};
 function draw(){const c=$('#ch'),dpr=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);if(eqs.length<2)return;
  const mn=Math.min(...eqs),mx=Math.max(...eqs),pad=(mx-mn)||1,pt=(v,i)=>[i/(eqs.length-1)*(w-8)+4,h-10-(v-mn)/pad*(h-24)];
- const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(242,187,92,.34)');g.addColorStop(1,'rgba(242,187,92,0)');
- x.beginPath();eqs.forEach((v,i)=>x[i?'lineTo':'moveTo'](...pt(v,i)));x.strokeStyle='#f2bb5c';x.lineWidth=2.4;x.lineJoin='round';x.stroke();x.lineTo(w-4,h);x.lineTo(4,h);x.fillStyle=g;x.fill()}
+ const gc=getComputedStyle(document.documentElement).getPropertyValue('--gold').trim()||'#f2bb5c',rg=a=>{const n=parseInt(gc.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,rg(.34));g.addColorStop(1,rg(0));
+ x.beginPath();eqs.forEach((v,i)=>x[i?'lineTo':'moveTo'](...pt(v,i)));x.strokeStyle=gc;x.lineWidth=2.4;x.lineJoin='round';x.stroke();x.lineTo(w-4,h);x.lineTo(4,h);x.fillStyle=g;x.fill()}
 async function poll(){const r=await A.engine('/status');if(!r.ok||!r.connected){pill('#pMt','bad');return}
  const a=r.account;cur=a.currency;pill('#pMt','ok',a.server);$('#sub').textContent=`Счёт ${a.login} (${a.demo?'демо':'РЕАЛЬНЫЙ'}), ${a.server}`;$('#facc').textContent=`${a.demo?'Демо':'Реальный'} ${a.login}`;
  $('#eq').innerHTML=`${money(a.equity)}<small>${esc(cur)}</small>`;$('#bal').textContent=money(a.balance);
@@ -165,20 +171,22 @@ $('#bot').onclick=async()=>{if(botOn){await A.engine('/bot/stop',{});refreshBot(
 $('#test').onclick=async()=>{if(!confirm(`Открыть ТЕСТОВУЮ сделку: покупка ${symbol}, минимальный лот, со стоп-лоссом, на демо-счёте?`))return;
  const r=await A.engine('/order/test',{symbol});toast(r.ok?`Ордер открыт! Тикет ${r.ticket}, лот ${r.volume}, цена ${r.price}, стоп ${r.sl}.\nСпредом заплачено ≈ ${r.spread_paid} ${r.currency}.`:fail(r),r.ok);poll()};
 const SN=[['breakout','Пробой'],['meanrev','Возврат к среднему'],['momentum','Импульс по объёму'],['emarsi','EMA + RSI']];
-async function initStr(){const s=await A.getSettings();$('#days').value=s.days;$('#onlyP').checked=!!s.onlyProfitable;$('#dl').value=s.dailyLoss;$('#mm').value=s.minMargin;$('#mp').value=s.maxPos;$('#comm').value=s.commission;
- $('#btt tbody').innerHTML=SN.map(([id,n])=>`<tr id="r_${id}"><td><input type="checkbox" data-id="${id}" ${s.strategies.split(',').includes(id)?'checked':''}></td><td>${n}</td><td colspan="6" class="mute">нет данных — запустите бэктест</td></tr>`).join('')}
+async function initStr(){const s=await A.getSettings();$('#days').value=s.days;$('#onlyP').checked=!!s.onlyProfitable;$('#autoP').checked=s.autoPause!==false;$('#tf2').value=s.trendFilter||'auto';$('#dl').value=s.dailyLoss;$('#mm').value=s.minMargin;$('#mp').value=s.maxPos;$('#comm').value=s.commission;
+ $('#btt tbody').innerHTML=SN.map(([id,n])=>`<tr id="r_${id}"><td><input type="checkbox" data-id="${id}" ${s.strategies.split(',').includes(id)?'checked':''}></td><td>${n}</td><td colspan="7" class="mute">нет данных — запустите бэктест</td></tr>`).join('')}
 function saveStr(){const ids=[...document.querySelectorAll('#btt input')].filter(x=>x.checked).map(x=>x.dataset.id).join(',');
- return A.saveSettings({strategies:ids,days:+$('#days').value||30,onlyProfitable:$('#onlyP').checked,commission:+$('#comm').value||0,dailyLoss:+$('#dl').value||0,minMargin:+$('#mm').value||0,maxPos:+$('#mp').value||0})}
+ return A.saveSettings({strategies:ids,days:+$('#days').value||30,onlyProfitable:$('#onlyP').checked,autoPause:$('#autoP').checked,trendFilter:$('#tf2').value,commission:+$('#comm').value||0,dailyLoss:+$('#dl').value||0,minMargin:+$('#mm').value||0,maxPos:+$('#mp').value||0})}
 $('#sv').onclick=async()=>{await saveStr();say($('#bmsg'),'Выбор сохранён.',true)};
 $('#bt').onclick=async()=>{await saveStr();say($('#bmsg'),'Считаю по истории из MT5… это может занять до минуты.',true);const s=await A.getSettings();const r=await A.engine('/backtest',s);if(!r.ok)return say($('#bmsg'),fail(r),false);
- r.rows.forEach(x=>{const ck=document.querySelector(`#r_${x.id} input`).checked;$('#r_'+x.id).innerHTML=`<td><input type="checkbox" data-id="${x.id}" ${ck?'checked':''}></td><td>${x.name}</td><td>${x.trades}</td><td>${x.win_pct.toFixed(0)}%</td><td class="${cls(x.ret_pct)}">${sgn(x.ret_pct)}%</td><td>${x.dd_pct.toFixed(2)}%</td><td>${x.per_day.toFixed(1)}</td><td>${x.spread.toFixed(2)}</td>`});
+ r.rows.forEach(x=>{const ck=document.querySelector(`#r_${x.id} input`).checked;$('#r_'+x.id).innerHTML=`<td><input type="checkbox" data-id="${x.id}" ${ck?'checked':''}></td><td>${x.name}</td><td>${x.trades}</td><td>${x.win_pct.toFixed(0)}%</td><td class="${cls(x.ret_pct)}">${sgn(x.ret_pct)}%</td><td>${x.dd_pct.toFixed(2)}%</td><td>${x.per_day.toFixed(1)}</td><td>${x.spread.toFixed(2)}</td><td class="${cls(x.filt.ret_pct)}">${x.filt.trades} сд., ${x.filt.win_pct.toFixed(0)}%, ${sgn(x.filt.ret_pct)}%</td>`});
  $('#hold').textContent=`Если просто держать ${s.symbol} за этот период: ${sgn(r.hold_pct)}%. Бэктест: ${r.bars} свечей, ${r.days} дн., старт 1000, риск ${s.risk}% на сделку. Просадка считается по закрытым сделкам. Прошлое не гарантирует будущее.`;say($('#bmsg'),'Готово. Это честный результат на истории, без подгонки.',true)};
 async function refreshBrain(){const [b,l,e]=await Promise.all([A.engine('/brain'),A.engine('/lessons'),A.engine('/experiments')]);
  if(b.ok){$('#bstat').textContent=!b.llm.ready?'Мозг не настроен: заполните раздел «Мозг» в настройках. Бот при этом торгует как обычно.':b.llm.ok===false?`Мозг недоступен: ${b.llm.err}. Бот торгует дальше без него.`:`Мозг подключён, модель ${b.llm.model}.`;
   $('#bparams').innerHTML='<table><thead><tr><th>Стратегия</th><th>Стоп (ATR)</th><th>Тейк (ATR)</th><th>Источник</th></tr></thead><tbody>'+SN.map(([id,n])=>{const p=b.params[id]||{};return `<tr><td>${n}</td><td>${p.slm}</td><td>${p.tpm}</td><td class="mute">${p.default?'по умолчанию':'принято Мозгом'}</td></tr>`}).join('')+'</tbody></table>'}
  if(l.ok)$('#lessons').innerHTML=l.lessons.length?l.lessons.map(x=>`<div class="lesson"><b>${esc(x.strategy)} ${x.side}</b> <span class="${cls(x.profit||0)}">${sgn(x.profit||0)}</span><p>${x.lesson?esc(x.lesson):'<span class="mute">Урок ещё не написан</span>'}</p><p class="mute">Причина входа: ${esc(x.reason)}</p></div>`).join(''):'<p class="note">Закрытых сделок пока нет.</p>';
- if(e.ok)$('#exps').innerHTML=e.rows.length?e.rows.map(x=>`<tr><td>${new Date(x.ts*1000).toLocaleString('ru-RU')}</td><td>${esc(x.strategy)}</td><td>${x.params.slm} / ${x.params.tpm}</td><td>${sgn(x.base)}</td><td>${sgn(x.cand)}</td><td class="${x.adopted?'up':'mute'}">${x.adopted?'принято в бой':'не лучше текущего'}</td></tr>`).join(''):'<tr><td colspan="6" class="mute">Экспериментов пока не было</td></tr>'}
+ if(e.ok)$('#exps').innerHTML=e.rows.length?e.rows.map(x=>`<tr><td>${new Date(x.ts*1000).toLocaleString('ru-RU')}</td><td>${esc(x.strategy)}</td><td>${x.params.slm} / ${x.params.tpm}</td><td>${sgn(x.base)}</td><td>${sgn(x.cand)}</td><td class="${x.adopted?'up':'mute'}">${x.adopted?'принято в бой':'не лучше текущего'}</td></tr>`).join(''):'<tr><td colspan="7" class="mute">Экспериментов пока не было</td></tr>'}
 $('#opt').onclick=async()=>{const r=await A.engine2('/brain/optimize');toast(r.ok?'Оптимизация запущена. Итог появится в ленте бота и в таблице ниже.':fail(r),r.ok)};
-(async()=>{(await A.logs()).forEach(addLog);A.onLog(addLog);await init();initStr();pills();setInterval(pills,5000);
+function applyTheme(t){document.documentElement.dataset.theme=t||'gold';try{draw()}catch(e){}}
+$('#theme').onchange=async()=>{applyTheme($('#theme').value);await A.saveSettings({theme:$('#theme').value})};
+(async()=>{const st=await A.getSettings();applyTheme(st.theme);$('#theme').value=st.theme||'gold';(await A.logs()).forEach(addLog);A.onLog(addLog);await init();initStr();pills();setInterval(pills,5000);
  const s0=await A.getSettings();if(s0.autoTrade)setTimeout(async()=>{await $('#go').onclick();if(running){const r=await A.engine('/bot/start',await A.getSettings());if(!r.ok)toast(fail(r),false);refreshBot()}},4000)})();
 </script></body></html>

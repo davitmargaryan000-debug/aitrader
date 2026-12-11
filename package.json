@@ -1,6 +1,6 @@
 {
   "name": "ai-trader-launcher",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "AI Trader Launcher",
   "main": "main.js",
   "scripts": {

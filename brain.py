@@ -86,11 +86,11 @@ def _apply(sid, I, i, p):
 def optimize():
     c = dict(CFG)
     if not llm_ready(): bot.blog("Мозг: оптимизация пропущена — LLM не настроена"); return
-    sym = c.get("symbol", "XAUUSD"); tf = bot.TF.get(c.get("timeframe", "M5"), mt5.TIMEFRAME_M5)
+    sym = bot.syms(c)[0]; tf = bot.TF.get(c.get("timeframe", "M5"), mt5.TIMEFRAME_M5)
     with bot.LOCK:
         if not bot.connected(): bot.blog("Мозг: оптимизация пропущена — MT5 не подключён"); return
-        si = mt5.symbol_info(sym)
-        if si is None: return
+        si, e = bot.find_symbol(sym)
+        if e: bot.blog("Мозг: " + e["error"]); return
         now = datetime.now(timezone.utc); r = mt5.copy_rates_range(sym, tf, now - timedelta(days=max(int(c.get("days") or 30), 30)), now); inf = bot.info_d(si)
     if r is None or len(r) < 600: bot.blog("Мозг: слишком мало истории для оптимизации"); return
     risk, comm = float(c.get("risk") or 1), float(c.get("commission") or 0); cut = int(len(r) * 0.7)

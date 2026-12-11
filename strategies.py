@@ -25,7 +25,7 @@ def indicators(r):
     d = np.diff(c, prepend=c[0])
     up, dn = wilder(np.maximum(d, 0), 14), wilder(np.maximum(-d, 0), 14)
     rsi = 100 - 100 / (1 + up / np.where(dn == 0, 1e-12, dn))
-    return dict(o=o, h=h, l=l, c=c, v=v, atr=wilder(tr, 14), e9=ema(c, 9), e21=ema(c, 21), e200=ema(c, 200), rsi=rsi,
+    return dict(t=np.asarray(r["time"], dtype=float), o=o, h=h, l=l, c=c, v=v, atr=wilder(tr, 14), e9=ema(c, 9), e21=ema(c, 21), e200=ema(c, 200), rsi=rsi,
                 sma=roll(c, 20, np.mean), sd=roll(c, 20, np.std), hh=roll(h, 20, np.max, 1),
                 ll=roll(l, 20, np.min, 1), va=roll(v, 20, np.mean, 1))
 
@@ -72,7 +72,7 @@ def calc_lot(inf, balance, risk_pct, sl_dist):
     if lot < inf["volume_min"] - 1e-12: return None
     return round(min(lot, inf["volume_max"]), 4)
 
-def backtest(r, I, inf, fn, risk, comm, start=1000.0):
+def backtest(r, I, inf, fn, risk, comm, start=1000.0, rec=None):
     n = len(r); t = r["time"]; sp = np.asarray(r["spread"], dtype=float) * inf["point"]
     bal = peak = start; dd = 0.0; trades = wins = skipped = 0; spread_tot = 0.0; i = WARMUP
     while i < n - 1:
@@ -95,6 +95,7 @@ def backtest(r, I, inf, fn, risk, comm, start=1000.0):
         pnl = (ex - entry) * side * per * lot - comm * lot
         spread_tot += sp[j] * per * lot
         bal += pnl; trades += 1; wins += pnl > 0
+        if rec is not None: rec.append((i, side, pnl))   # для обучения нейросети-фильтра
         peak = max(peak, bal); dd = max(dd, (peak - bal) / peak * 100)
         i = k
     span = max((t[-1] - t[0]) / 86400, 1e-9)
@@ -118,3 +119,25 @@ def signal(sid, I, i, filt=False):
     s = STRATEGIES[sid](I, i); p = PARAMS.get(sid)
     if s and filt and not trend_ok(sid, s[0], I, i): return None
     return (s[0], p.get("slm", s[1]), p.get("tpm", s[2]), s[3]) if s and p else s
+
+
+# ---------- нейросеть-фильтр (логистическая регрессия на цифрах сигнала) ----------
+def meta_x(I, i, side):
+    """Признаки сигнала: сила тренда, RSI, объём, отклонение от средней, час дня и их связь с направлением сделки."""
+    cl = lambda v, m: max(-m, min(m, v))
+    atr = I["atr"][i] or 1e-9; c = I["c"][i]; va = I["va"][i]; sd = I["sd"][i]
+    vr = min(I["v"][i] / va, 5) if va > 0 else 1
+    z = cl((c - I["sma"][i]) / sd, 4) / 2 if sd > 0 else 0
+    sl = cl((I["e200"][i] - I["e200"][max(i - 30, 0)]) / atr, 5) / 2.5
+    h = (I["t"][i] % 86400) / 86400 * 2 * math.pi; rs = (I["rsi"][i] - 50) / 50
+    return np.array([rs, cl((I["e9"][i] - I["e21"][i]) / atr, 3), vr - 1, cl((c - I["e200"][i]) / atr, 10) / 5, sl, z,
+                     math.sin(h), math.cos(h), side * sl, side * z, side * rs, 1.0])
+
+def fit_logit(X, y, l2=5.0, it=500, lr=0.3):
+    w = np.zeros(X.shape[1])
+    for _ in range(it):
+        p = 1 / (1 + np.exp(-np.clip(X @ w, -30, 30)))
+        w -= lr * (X.T @ (p - y) / len(y) + l2 * w / len(y))
+    return w
+
+def sigm(z): return 1 / (1 + np.exp(-np.clip(z, -30, 30)))

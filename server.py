@@ -1,5 +1,9 @@
 """Торговый движок, этап 1: подключение к MT5, счёт, позиции, тестовый микро-ордер.
 Слушает только 127.0.0.1 и требует секретный токен от лаунчера."""
+import sys
+for _s in (sys.stdout, sys.stderr):
+    try: _s.reconfigure(encoding="utf-8", errors="replace")   # чтобы русские сообщения в «Логах» не превращались в «?»
+    except Exception: pass
 import os, json, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import MetaTrader5 as mt5
@@ -149,6 +153,7 @@ class H(BaseHTTPRequestHandler):
             r = brain.route(self.path, body)
             if r is not None: return self.send(r)
             if self.path == "/backtest": return self.send(bot.run_backtests(body))
+            if self.path == "/meta/train": return self.send(bot.train_meta(body))
             if self.path == "/bot/start": return self.send(bot.start(body))
             with LOCK:
                 if self.path == "/connect": r = do_connect(body)
@@ -156,13 +161,14 @@ class H(BaseHTTPRequestHandler):
                 elif self.path == "/disconnect":
                     bot.stop(); mt5.shutdown(); r = {"ok": True}
                     threading.Thread(target=winmt.close_terminal, daemon=True).start()   # заодно закрываем MT5
-                elif self.path == "/order/test": r = test_order(body.get("symbol", "XAUUSD"))
+                elif self.path == "/order/test": r = test_order(bot.syms(body)[0])
                 elif self.path == "/position/close": r = close_position(int(body["ticket"]))
                 else: r = err(-1, "Нет такого адреса", "")
             self.send(r)
         except Exception as e:
-            print("Ошибка движка:", type(e).__name__, flush=True)
-            self.send(err(-1, "Внутренняя ошибка движка: " + type(e).__name__, "Посмотрите вкладку «Логи»."), 500)
+            import traceback; tb = traceback.format_exc()
+            print("Ошибка движка:\n" + tb[-1500:], flush=True)
+            self.send(err(-1, "Внутренняя ошибка движка: " + type(e).__name__ + ": " + str(e)[:200], "Подробности на вкладке «Логи». Частая причина: файлы папки engine из разных версий. Загрузите все 6 файлов engine из одного архива."), 500)
 
 if __name__ == "__main__":
     print(f"Движок запущен на 127.0.0.1:{PORT}", flush=True)

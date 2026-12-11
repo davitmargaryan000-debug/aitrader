@@ -86,7 +86,7 @@ def _apply(sid, I, i, p):
 def optimize():
     c = dict(CFG)
     if not llm_ready(): bot.blog("Мозг: оптимизация пропущена — LLM не настроена"); return
-    sym = c.get("symbol", "XAUUSD"); tf = bot.TF.get(c.get("timeframe", "M5"), mt5.TIMEFRAME_M5)
+    sym = bot.syms(c)[0]; tf = bot.TF.get(c.get("timeframe", "M5"), mt5.TIMEFRAME_M5)
     with bot.LOCK:
         if not bot.connected(): bot.blog("Мозг: оптимизация пропущена — MT5 не подключён"); return
         si, e = bot.find_symbol(sym)

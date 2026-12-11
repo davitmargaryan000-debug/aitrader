@@ -153,6 +153,7 @@ class H(BaseHTTPRequestHandler):
             r = brain.route(self.path, body)
             if r is not None: return self.send(r)
             if self.path == "/backtest": return self.send(bot.run_backtests(body))
+            if self.path == "/meta/train": return self.send(bot.train_meta(body))
             if self.path == "/bot/start": return self.send(bot.start(body))
             with LOCK:
                 if self.path == "/connect": r = do_connect(body)
@@ -160,7 +161,7 @@ class H(BaseHTTPRequestHandler):
                 elif self.path == "/disconnect":
                     bot.stop(); mt5.shutdown(); r = {"ok": True}
                     threading.Thread(target=winmt.close_terminal, daemon=True).start()   # заодно закрываем MT5
-                elif self.path == "/order/test": r = test_order(body.get("symbol", "XAUUSD"))
+                elif self.path == "/order/test": r = test_order(bot.syms(body)[0])
                 elif self.path == "/position/close": r = close_position(int(body["ticket"]))
                 else: r = err(-1, "Нет такого адреса", "")
             self.send(r)
